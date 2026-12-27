@@ -23,9 +23,9 @@ caseName = 'steeper_dips_4interface';
 
 For a new experiment, set the same unique `caseName` in all four scripts.
 Use letters, digits, underscores or hyphens. The name selects the results
-directory. Stage 01 defines the model and survey.
-Run the scripts in order, allowing
-each to finish before starting the next.
+directory. Stage 01 defines the model and survey. To reproduce a report case,
+apply the [case settings](#reproduce-the-report-cases) before running the
+scripts in order. Allow each to finish before starting the next.
 
 ```matlab
 stage_01_generate_wavefields
@@ -51,6 +51,104 @@ and file hashes.
 - **Stage 04** defaults to `runMode = 'invert'`. To inspect the handover first,
   set it to `'check'` and run Stage 04. After a successful check, restore
   `'invert'` and run Stage 04 again for joint refinement.
+
+## Reproduce the report cases
+
+1. Choose one block below and replace the lines from `caseName` through
+   `focusOffsetZ` in `stage_01_generate_wavefields.m`. Keep the shared
+   numerical settings immediately below those lines.
+2. Copy the same `caseName` assignment into Stages 02, 03 and 04. Save the
+   scripts. Each script sets its own variables when it starts.
+3. For the original report runs, set `maximumInterfaces = 6;` in Stage 03
+   for **all three** cases. The current default is 10. Leave
+   `maximumInterfaceHypotheses = 5;` unchanged. It limits the initial
+   depth proposals for the first interface.
+4. Run Stages 01 through 04 in order. Use a fresh results directory for
+   each case. If a name already exists, archive that directory first or
+   use a new name consistently across the four scripts.
+
+### Section 3.1 — Four interfaces with slight dips
+
+```matlab
+caseName = 'dipping_five_layer';
+velocities = [2000 2400 2100 2400 2000];
+interfaceDepths = [604 892 1308 1804];
+interfaceDips = [0.5 -0.25 0 0.25];
+density = 1800;
+numberOfExperiments = 3;
+centreX = 0;
+surfaceHalfWidth = 1800;
+surfaceOverlap = 0.80;
+focusDepth = 2400;
+focusOffsetX = [0 0 0];
+focusOffsetZ = [0 0 0];
+```
+
+### Section 3.2 — Four interfaces with steeper dips
+
+This is the model and survey supplied in Stage 01.
+
+```matlab
+caseName = 'steeper_dips_4interface';
+velocities = [2000 2400 2100 2400 2000];
+interfaceDepths = [349 812 1224 1950];
+interfaceDips = [0.5 -1.5 3 2.2];
+density = 1800;
+numberOfExperiments = 3;
+centreX = 0;
+surfaceHalfWidth = 2500;
+surfaceOverlap = 0.80;
+focusDepth = 3200;
+focusOffsetX = [0 0 0];
+focusOffsetZ = [0 0 0];
+```
+
+### Section 3.3 — Six interfaces
+
+```matlab
+caseName = 'dipping_6interface';
+velocities = [2000 2400 2100 2400 2000 2700 2350];
+interfaceDepths = [604 892 1308 1804 2400 3000];
+interfaceDips = [0.5 -0.25 0 0.25 0.36 -0.72];
+density = 1800;
+numberOfExperiments = 4;
+centreX = 0;
+surfaceHalfWidth = 2500;
+surfaceOverlap = 0.80;
+focusDepth = 3200;
+focusOffsetX = [0 0 0 0];
+focusOffsetZ = [0 0 0 0];
+```
+
+### Shared settings and checks
+
+All three cases use the following Stage 01 settings.
+
+```matlab
+numerics = struct('nt',4096, 'nx',1024, 'dt',0.001, 'dx',10, ...
+    'fc',60, 'dz',1, 'thetaPass',35, 'thetaStop',45, 'replay',true);
+forceRegenerate = false;
+makePlots = true;
+```
+
+Keep the remaining processing settings as supplied. Stage 02 uses
+`knownTopVelocity = 2000` m/s and `density = 1800` kg/m³. Stage 03 uses
+`associationGeometry = 'model_conditioned'` and `holdOutLastExperiment = true`.
+Stage 04 uses `runMode = 'invert'` and `minimumThicknessM = 5`.
+
+Compare the focal positions in `stage_01/generation_record.mat` and the
+retained interfaces in `stage_03/stripping_model.csv` with the original runs.
+
+| Report section | Focal x positions (m) | Held-out experiment | Retained interfaces | Original stopping reason |
+| --- | --- | --- | --- | --- |
+| 3.1 | −720, 0, 720 | 3 | 4 | Insufficient repeated geometry |
+| 3.2 | −1000, 0, 1000 | 3 | 4 | Next candidate failed cancellation checks |
+| 3.3 | −1500, −500, 500, 1500 | 4 | 6 | Search limit reached |
+
+To test whether the six-interface reconstruction stops on its own, repeat
+Section 3.3 with a separate case name and `maximumInterfaces = 10;`. Check
+`strippingResult.status` in `stage_03/layer_stripping_result.mat`. The
+original run stopped at the limit before testing a seventh interface.
 
 ## Inspect the results
 
