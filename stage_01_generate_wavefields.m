@@ -49,7 +49,6 @@ end
 summary = prepare_focusing_bundle(earth, acquisition, numerics, bundleDirectory, ...
     struct('forceRegenerate',forceRegenerate, 'makePlots',makePlots));
 dataset = read_focusing_bundle(bundleDirectory);
-write_focusing_inputs(bundleDirectory, dataset, centres);
 if makePlots
     plot_focusing_stack(dataset, plotDirectory);
 end
@@ -495,44 +494,6 @@ for k=1:height(index)
 end
 dataset=struct('schema','focusing_fields_v1','runs',{runs},'normalization','pressure', ...
  'timeConvention',timeConvention,'source',source,'generationChecks',{checks});
-end
-
-%% write focusing inputs
-function write_focusing_inputs(folder,dataset,nominalCentres)
-% Create EDITABLE observation-side inputs only when absent. Never read truth.
-% Later calls preserve all user edits. No actual focus depth is taken from data.
-N=numel(dataset.runs);if nargin<3||isempty(nominalCentres)
- nominalCentres=cellfun(@(f)mean([min(f.x) max(f.x)]),dataset.runs);
-end
-assert(numel(nominalCentres)==N);
-inputs=folder;
-settings=fullfile(inputs,'inversion_settings.txt');
-if ~exist(settings,'file')
- text=sprintf(['# Declared inversion information; units are explicit. Not synthetic truth.\n' ...
- '# Focus depth remains an estimated parameter. 100 m is an assumed 1-sigma prior.\n' ...
- '# A scalar depth/sigma applies to every experiment; comma-separated values may be given per experiment.\n' ...
- '# Use Inf for focus_depth_sigma_m to remove the depth prior; zero is not allowed.\n' ...
- 'first_layer_wavespeed_m_s = 2000\nfocus_depth_nominal_m = 2400\nfocus_depth_sigma_m = 100\n' ...
- 'n_interfaces = auto\nn_beams = 13\nrank_tolerance = 1e-5\nmax_surface_slowness_s_m = 1.2e-4\n' ...
- 'max_interfaces = 4\nmax_iterations = 80\nsigma_time_s = 0.001\nsigma_slowness_s_m = 1e-5\n' ...
- 'receiver_association_gate_m = 25\nrefine_fixed_pairs = true\ncheck_jacobian = true\n']);
- ffs_atomic_write(settings,text,'text');
-end
-positions=fullfile(inputs,'surface_positions.txt');
-if ~exist(positions,'file')
- text=sprintf('experiment_id\tposition_id\trole\tx_m\tz_m\n');
- for run=1:N
-  x=dataset.runs{run}.x(:).';centre=nominalCentres(run);
-  targets=linspace(max(x(1),centre-900),min(x(end),centre+900),13);sourceIds=[];
-  for target=targets,[~,id]=min(abs(x-target));sourceIds(end+1)=id;end %#ok<AGROW>
-  sourceIds=unique(sourceIds);
-  for j=1:numel(sourceIds),text=[text sprintf('%d\t%d\tsource\t%.17g\t0\n',run,j,x(sourceIds(j)))];end %#ok<AGROW>
-  % All saved receiver coordinates are available by default. The user can
-  % narrow this set; no receiver is invented/relocated during the inverse.
-  for j=1:numel(x),text=[text sprintf('%d\t%d\treceiver\t%.17g\t0\n',run,j,x(j))];end %#ok<AGROW>
- end
- ffs_atomic_write(positions,text,'text');
-end
 end
 
 function folder = stage_case(caseName)

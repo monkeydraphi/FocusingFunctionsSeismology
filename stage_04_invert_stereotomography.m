@@ -1,4 +1,4 @@
-%% STAGE Stage 04: JOINT REFINEMENT OF STAGE Stage 03'S SEQUENTIAL MODEL
+%% STAGE 04: JOINT REFINEMENT OF THE SEQUENTIAL MODEL
 % Fixed-evidence refinement. The generation record is used only for plotting.
 % Set runMode='check' for a handover check without optimization.
 caseName = 'steeper_dips_4interface'; % Use the same name in stages 01-04. A new name creates a separate case.
