@@ -4,7 +4,7 @@
 % Main results: stripping_interface_constraints.csv and layer_stripping_result.mat.
 %% STAGE 3: CANDIDATE RELATIONSHIPS AND MULTI-EXPERIMENT SPECTRA
 % Apparent depth is a homogeneous-top-speed proposal, never certified geology.
-caseName = 'example'; % Use the same name in stages 01-04. A new name creates a separate case.
+caseName = 'steeper_dips_4interface'; % Use the same name in stages 01-04. A new name creates a separate case.
 associationGeometry='model_conditioned'; % Or 'horizontal_control'; never inferred from synthetic truth.
 minimumWaveformCorrelation=.7;
 spatialStride=2; maximumModelSpeed=3200;
@@ -987,7 +987,6 @@ function label = stage_case_title(stage,plotFolder)
 root = fileparts(plotFolder);
 [~,name,ext] = fileparts(root);
 name = regexprep([name ext],'^results_','');
-if strcmp(name,'results'), name = 'Example model'; end
 path = fullfile(root,'case_name.txt');
 if isfile(path)
     custom = strtrim(fileread(path));

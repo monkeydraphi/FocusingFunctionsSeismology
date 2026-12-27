@@ -4,7 +4,7 @@
 % Run this script, then stage_02_track_arrivals.m.
     
 %% PARAMETERS TO ADJUST
-caseName = 'example'; % Use the same name in stages 01-04. A new name creates a separate case.
+caseName = 'steeper_dips_4interface'; % Use the same name in stages 01-04. A new name creates a separate case.
 velocities = [2000 2400 2100 2400 2000]; % Layer velocities in m/s, top to bottom.
 interfaceDepths = [349 812 1224 1950]; % Interface depths at x = 0.
 interfaceDips = [0.5 -1.5 3 2.2];
@@ -558,7 +558,6 @@ function label = stage_case_title(stage,plotFolder)
 root = fileparts(plotFolder);
 [~,name,ext] = fileparts(root);
 name = regexprep([name ext],'^results_','');
-if strcmp(name,'results'), name = 'Example model'; end
 path = fullfile(root,'case_name.txt');
 if isfile(path)
     custom = strtrim(fileread(path));

@@ -2,7 +2,7 @@ function plotFolder = replot_case(folder,varargin)
 % REPLOT_CASE Redraw saved results without running propagation or inversion.
 %   replot_case                         Choose a results folder interactively.
 %   replot_case('results_steeper_dips_4interface')
-%   replot_case('dipping_6interface')   Case names and full paths also work.
+%   replot_case('steeper_dips_4interface')   Case names and full paths also work.
 %   replot_case('all')                 Redraw all cases.
 %   replot_case('all',[],true)         Preview folders only.
 % PNGs are replaced only in figures_300dpi. Source MAT, CSV and FIG files
@@ -540,7 +540,6 @@ function label = stage_case_title(stage,plotFolder)
 root = fileparts(plotFolder);
 [~,name,ext] = fileparts(root);
 name = regexprep([name ext],'^results_','');
-if strcmp(name,'results'), name = 'Example model'; end
 path = fullfile(root,'case_name.txt');
 if isfile(path)
     custom = strtrim(fileread(path));

@@ -13,16 +13,18 @@ checks. Use a writable directory with space for the wavefields and figures.
 ## Run the workflow
 
 Set MATLAB's current folder to the directory containing this README.
-Set the same `caseName` near the top of all four stage scripts.
-The default `'example'` writes to `results_example/`. For a new experiment,
-choose a unique name using letters, digits, underscores or hyphens.
+The supplied case, `steeper_dips_4interface`, has five layers separated by
+four interfaces with dips of 0.5°, −1.5°, 3° and 2.2°. All four scripts use
+the same setting and write to `results_steeper_dips_4interface/`.
 
 ```matlab
-caseName = 'dipping_five_layer';  % Use this setting in Stage 01 through Stage 04
+caseName = 'steeper_dips_4interface';
 ```
 
-Save all four files. This example writes to `results_dipping_five_layer/`.
-Keep the same setting through Stage 04. Run the scripts in order, allowing
+For a new experiment, set the same unique `caseName` in all four scripts.
+Use letters, digits, underscores or hyphens. The name selects the results
+directory. Stage 01 defines the model and survey.
+Run the scripts in order, allowing
 each to finish before starting the next.
 
 ```matlab
@@ -38,7 +40,7 @@ and file hashes.
 
 ## Inputs and settings
 
-- **Stage 01** defines the example model, survey and sampling grid. Depth is
+- **Stage 01** defines the model, survey and sampling grid. Depth is
   positive downward. Interface depths are specified at x = 0 in metres,
   dips in degrees, velocities in m/s, density in kg/m³ and time in seconds.
 - **Stage 02** sets tracking thresholds and measurement spacing. Keep
@@ -80,13 +82,9 @@ from Git.
 
 ## Case titles and saved figures
 
-For a custom figure title, put the display name on one line in
-`results_<caseName>/case_name.txt` before plotting. This changes only the display name. Create the directory first if
-needed. The default label for an unnamed `results/` folder is
-`Example model`. For archives such as `results_dipping_five_layer/`,
-the default is `dipping_five_layer`. A file named `case_name.txt` in
-the archive overrides that default. Names appear literally, including
-underscores, as in `Stage 03: dipping_five_layer`.
+Plot titles use the case name, including underscores, as in
+`Stage 03: steeper_dips_4interface`. To override the display name only,
+put it on one line in `results_<caseName>/case_name.txt` before plotting.
 
 To redraw saved plots, run `replot_case` from this directory and select
 the results folder, or pass its full path as the argument. This writes
