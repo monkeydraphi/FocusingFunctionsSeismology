@@ -12,7 +12,8 @@ apparentDepthBounds=[150 3500]; depthBinWidth=40; minimumSeedSeparation=120;
 relationshipMinimumLocations=3;relationshipMinimumSpan=240; % metres
 lastBoundaryMinimumLocations=2; % Sparse last windows still need distinct picks on both tracks.
 relationshipDepthTolerance=60;relationshipRelativeTolerance=.08;
-maximumInterfaceHypotheses=5; % Cap supported depth seeds to limit downstream inversion cost.
+maximumInterfaceHypotheses=5; % Maximum initial depth proposals for the first interface.
+maximumInterfaces=10; % Maximum number of interfaces during layer stripping.
 maximumPairsPerInterface=12;
 makePlots=true;
 holdOutLastExperiment=true;
@@ -162,7 +163,7 @@ fprintf('Stage 3: %d first/last boundary pairs; %d deferred model-dependent pair
 
 %% Dipping experiment: geometry first, cancellation second, fresh picks per layer.
 % No generation record, reference depths, true dips or interface count is read.
-stripSettings=struct('maximumInterfaces',6,'minimumThickness',80,'maximumStep',2200, ...
+stripSettings=struct('maximumInterfaces',maximumInterfaces,'minimumThickness',80,'maximumStep',2200, ...
  'maximumDepth',3500,'maximumDip',5,'minimumPairs',6,'minimumSpan',480, ...
  'minimumExperiments',min(2,numel(trainingExperiments)),'correlation',.7, ...
  'maximumCancellationRatio',.3,'minimumContrast',.025,'makePlots',makePlots);
